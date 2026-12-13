@@ -2,14 +2,24 @@
  * ocr.js — قراءة نص عربي من صورة، محليًا في المتصفح باستخدام Tesseract.js.
  * كل حاجة بتشتغل على جهاز الطالب: الصورة مش بتترفع لأي سيرفر.
  *
- * ملف الـ wasm core كبير (٣.٩ ميجا)، فبنجرب النسخة المحلية الأول، ولو مش موجودة
- * أو تالفة بنرجع لنسخة مطابقة بالبايت من الـ CDN (jsdelivr) — وخدمة العمل بتخزنها
- * أول ما تتحمل، فبعد كده الشغل بيكمل أوفلاين.
+ * ملف الـ wasm core كبير (٣.٩ ميجا). بنتأكد الأول إن النسخة المحلية موجودة
+ * وبالحجم الصح، ولو ناقصة أو تالفة بنستخدم نسخة مطابقة بالبايت من الـ CDN.
  */
 
 const CDN_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
+const CORE_FILE = 'tesseract-core-simd-lstm.wasm.js';
 
 let workerPromise = null;
+
+/** بنختار مصدر الـ core: المحلي لو سليم، وإلا الـ CDN. */
+async function pickCore(base) {
+  try {
+    const res = await fetch(new URL(CORE_FILE, base).href, { method: 'HEAD' });
+    const len = Number(res.headers.get('content-length') || 0);
+    if (res.ok && len > 500000) return base.href;
+  } catch (e) { /* الشبكة مش متاحة للفحص — بنكمل بالـ CDN */ }
+  return CDN_CORE;
+}
 
 async function spawn(createWorker, corePath, onProgress, base) {
   return createWorker('ara', 1, {
@@ -34,12 +44,8 @@ async function getWorker(onProgress) {
     const createWorker = Tesseract.createWorker || mod.createWorker;
     if (typeof createWorker !== 'function') throw new Error('مكتبة قراءة الصور مش محمّلة صح');
     const base = new URL('../vendor/tesseract/', import.meta.url);
-    try {
-      return await spawn(createWorker, base.href, onProgress, base);
-    } catch (err) {
-      // النسخة المحلية مش متاحة — بنكمل بنسخة الـ CDN المطابقة
-      return spawn(createWorker, CDN_CORE, onProgress, base);
-    }
+    const core = await pickCore(base);
+    return spawn(createWorker, core, onProgress, base);
   })();
   workerPromise.catch(() => { workerPromise = null; });
   return workerPromise;
