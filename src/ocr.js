@@ -6,7 +6,7 @@
  * وبالحجم الصح، ولو ناقصة أو تالفة بنستخدم نسخة مطابقة بالبايت من الـ CDN.
  */
 
-const CDN_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
+const CDN_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js';
 const CORE_FILE = 'tesseract-core-simd-lstm.wasm.js';
 
 let workerPromise = null;
@@ -16,7 +16,7 @@ async function pickCore(base) {
   try {
     const res = await fetch(new URL(CORE_FILE, base).href, { method: 'HEAD' });
     const len = Number(res.headers.get('content-length') || 0);
-    if (res.ok && len > 500000) return base.href;
+    if (res.ok && len > 500000) return new URL(CORE_FILE, base).href;
   } catch (e) { /* الشبكة مش متاحة للفحص — بنكمل بالـ CDN */ }
   return CDN_CORE;
 }
