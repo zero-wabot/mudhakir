@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>اختبار ذاتي — مُذاكِر</title>
+<style>body{font-family:monospace;padding:24px;white-space:pre-wrap;line-height:1.6}</style></head>
+<body><pre id="report">بيشتغل…</pre>
+<script type="module">
+import { analyzeOffline } from '../src/engine.js';
+import { SAMPLE_LESSON } from '../src/sample.js';
+import { extractText } from '../src/ocr.js';
+
+const out = [];
+const say = (s) => { out.push(s); document.getElementById('report').textContent = out.join('\n'); };
+
+try {
+  const r = analyzeOffline(SAMPLE_LESSON);
+  say('ENGINE: summary=' + r.summary.length + ' questions=' + r.questions.length + ' short=' + r.short.length + ' plan=' + r.plan.length + ' keywords=' + r.keywords.length);
+  say('ENGINE_OK=' + (r.summary.length >= 4 && r.questions.length >= 3 && r.plan.length >= 3 && r.keywords.length >= 4));
+  say('SAMPLE_Q1=' + r.questions[0].q.slice(0, 90));
+} catch (e) {
+  say('ENGINE_FAIL ' + e.message);
+}
+
+try {
+  const res = await fetch('../samples/lesson-photo.png');
+  const blob = await res.blob();
+  const file = new File([blob], 'lesson-photo.png', { type: 'image/png' });
+  const t0 = performance.now();
+  const text = await extractText(file, () => {});
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  const w = text.split(/\s+/).filter(Boolean).length;
+  say('OCR_SECONDS=' + secs);
+  say('OCR_WORDS=' + w);
+  say('OCR_OK=' + (w >= 40));
+  say('OCR_TEXT_START>>>');
+  say(text.slice(0, 700));
+  say('<<<OCR_TEXT_END');
+} catch (e) {
+  say('OCR_FAIL ' + (e && e.message));
+}
+say('DONE');
+</script></body></html>
