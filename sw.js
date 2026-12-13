@@ -1,7 +1,7 @@
 /* sw.js — خدمة العمل بدون إنترنت.
    بيخزّن كل ملفات التطبيق أول ما يتثبّت، فالموقع بيفتح ويشتغل كامل من غير شبكة. */
 
-const VERSION = 'mudhakir-v1';
+const VERSION = 'mudhakir-v2';
 const ASSETS = [
   './',
   'index.html',
@@ -53,8 +53,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // أي طلب برّه الموقع (زي خدمة الموديل اللغوي) بيمشي على الشبكة زي ما هو، ومش بيتخزن
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    // ملف الـ wasm core بيتحمّل من CDN مطابق بالبايت لما النسخة المحلية تكون ناقصة،
+    // فبنخزنه أول ما يتحمّل عشان قراءة الصور تكمّل أوفلاين بعد كده.
+    if (url.hostname === 'cdn.jsdelivr.net') {
+      event.respondWith(
+        caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put(req, copy));
+          }
+          return res;
+        }))
+      );
+    }
+    return; // أي طلب تاني برّه الموقع (زي خدمة الموديل اللغوي) بيمشي على الشبكة ومش بيتخزن
+  }
 
   // صفحات: جرّب الشبكة الأول عشان التحديثات تظهر، ولو مفيش شبكة ارجع للنسخة المخزنة
   if (req.mode === 'navigate') {
