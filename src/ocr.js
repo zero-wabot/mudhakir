@@ -1,9 +1,29 @@
 /**
  * ocr.js — قراءة نص عربي من صورة، محليًا في المتصفح باستخدام Tesseract.js.
  * كل حاجة بتشتغل على جهاز الطالب: الصورة مش بتترفع لأي سيرفر.
+ *
+ * ملف الـ wasm core كبير (٣.٩ ميجا)، فبنجرب النسخة المحلية الأول، ولو مش موجودة
+ * أو تالفة بنرجع لنسخة مطابقة بالبايت من الـ CDN (jsdelivr) — وخدمة العمل بتخزنها
+ * أول ما تتحمل، فبعد كده الشغل بيكمل أوفلاين.
  */
 
+const CDN_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
+
 let workerPromise = null;
+
+async function spawn(createWorker, corePath, onProgress, base) {
+  return createWorker('ara', 1, {
+    workerPath: new URL('worker.min.js', base).href,
+    corePath,
+    langPath: base.href,
+    gzip: false,
+    logger: (m) => {
+      if (m && m.status === 'recognizing text' && typeof onProgress === 'function') {
+        onProgress(Math.round((m.progress || 0) * 100));
+      }
+    },
+  });
+}
 
 async function getWorker(onProgress) {
   if (workerPromise) return workerPromise;
@@ -14,19 +34,14 @@ async function getWorker(onProgress) {
     const createWorker = Tesseract.createWorker || mod.createWorker;
     if (typeof createWorker !== 'function') throw new Error('مكتبة قراءة الصور مش محمّلة صح');
     const base = new URL('../vendor/tesseract/', import.meta.url);
-    const worker = await createWorker('ara', 1, {
-      workerPath: new URL('worker.min.js', base).href,
-      corePath: base.href,
-      langPath: base.href,
-      gzip: false,
-      logger: (m) => {
-        if (m && m.status === 'recognizing text' && typeof onProgress === 'function') {
-          onProgress(Math.round((m.progress || 0) * 100));
-        }
-      },
-    });
-    return worker;
+    try {
+      return await spawn(createWorker, base.href, onProgress, base);
+    } catch (err) {
+      // النسخة المحلية مش متاحة — بنكمل بنسخة الـ CDN المطابقة
+      return spawn(createWorker, CDN_CORE, onProgress, base);
+    }
   })();
+  workerPromise.catch(() => { workerPromise = null; });
   return workerPromise;
 }
 
