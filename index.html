@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مُذاكِر — من صورة الدرس إلى خطة مراجعة</title>
+<meta name="description" content="ارفع صورة أو الصق نص من درسك، وخُد ملخص، أسئلة فهم، وخطة مراجعة يوم بيوم. عربي بالكامل، ويعمل بدون أي مفتاح.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مُذاكِر">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%D9%85%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">م</span>
+      <span class="brand-text">
+        <strong>مُذاكِر</strong>
+        <small>من الدرس لخطة مراجعة</small>
+      </span>
+    </a>
+    <nav class="topnav">
+      <span id="engine-badge" class="badge badge-ghost" title="طريقة التحليل الحالية">محرك مدمج</span>
+      <button class="btn btn-ghost" id="open-settings" type="button">الإعدادات</button>
+      <button class="btn btn-primary" id="install-btn" type="button" hidden>ثبّت التطبيق</button>
+      <button class="btn btn-ghost" id="open-about" type="button">عن المشروع</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <h1>من صورة الدرس… لخطة مراجعة كاملة</h1>
+    <p class="hero-sub">
+      صوّر صفحة من كتابك أو الصق نص الدرس. مُذاكِر يطلعلك <strong>ملخص</strong>، <strong>أسئلة فهم</strong>
+      بتصحح نفسها، و<strong>خطة مراجعة</strong> يوم بيوم.
+    </p>
+    <ul class="hero-facts">
+      <li>عربي بالكامل</li>
+      <li>يشتغل من غير مفتاح ولا كارت</li>
+      <li>مبني لطلبة الثانوية</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="card input-card">
+      <div class="tabs" role="tablist" aria-label="طريقة إدخال الدرس">
+        <button class="tab is-active" id="tab-text" role="tab" aria-selected="true" aria-controls="panel-text" type="button">الصق نص الدرس</button>
+        <button class="tab" id="tab-photo" role="tab" aria-selected="false" aria-controls="panel-photo" type="button">صورة الدرس</button>
+      </div>
+
+      <div id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+        <label class="field-label" for="lesson-text">نص الدرس</label>
+        <textarea id="lesson-text" rows="9" placeholder="الصق هنا نص الدرس من الكتاب أو من الملزمة…" spellcheck="false"></textarea>
+        <div class="row-between">
+          <span class="hint" id="char-count">0 حرف</span>
+          <button class="btn btn-link" id="load-sample" type="button">جرّب بدرس تجريبي</button>
+        </div>
+      </div>
+
+      <div id="panel-photo" role="tabpanel" aria-labelledby="tab-photo" hidden>
+        <label class="dropzone" id="dropzone" for="photo-input">
+          <span class="dz-icon" aria-hidden="true">📷</span>
+          <span class="dz-title">صوّر الصفحة أو اختار صورة من جهازك</span>
+          <span class="dz-sub">JPG أو PNG — كل ما الصورة تكون أوضح، النص يطلع أدق</span>
+          <input id="photo-input" type="file" accept="image/*" hidden>
+        </label>
+        <div class="row-between">
+          <span class="hint">مفيش صورة على جهازك؟</span>
+          <button class="btn btn-link" id="use-sample-photo" type="button">جرّب بصورة صفحة من كتاب</button>
+        </div>
+        <div class="ocr-box" id="ocr-box" hidden>
+          <img id="ocr-preview" alt="معاينة الصورة المرفوعة">
+          <div class="ocr-side">
+            <div class="ocr-status" id="ocr-status">جاهز للقراءة</div>
+            <progress id="ocr-progress" max="100" value="0"></progress>
+            <p class="hint">بعد ما نقرأ الصورة، النص بيتحط في خانة التعديل عشان تصحح أي كلمة غلط قبل التحليل.</p>
+            <button class="btn btn-ghost" id="ocr-to-text" type="button" hidden>عدّل النص المستخرج</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary btn-lg" id="analyze" type="button">حلّل الدرس</button>
+        <span class="hint" id="analyze-hint">محتاج نص الدرس الأول</span>
+      </div>
+
+      <div class="status-bar" id="status-bar" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="status-text">بنجهّز النص…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="results" hidden>
+    <div class="result-head">
+      <h2>نتيجة الدرس</h2>
+      <div class="result-meta" id="result-meta"></div>
+      <div class="result-tools">
+        <button class="btn btn-ghost" id="copy-results" type="button">انسخ النتيجة</button>
+        <button class="btn btn-ghost" id="print-results" type="button">اطبع ورقة مذاكرة</button>
+      </div>
+    </div>
+
+    <article class="card">
+      <h3 class="card-title">١. الملخص</h3>
+      <ul class="summary-list" id="summary-list"></ul>
+      <div class="keywords" id="keywords"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">٢. أسئلة الفهم</h3>
+      <div class="score-chip" id="score-chip" hidden></div>
+      <div id="questions"></div>
+      <h4 class="sub-title">أسئلة مقالية قصيرة</h4>
+      <div id="short-questions"></div>
+    </article>
+
+    <article class="card">
+      <h3 class="card-title">٣. خطة المراجعة</h3>
+      <div class="plan" id="plan"></div>
+    </article>
+  </section>
+
+  <section class="wrap honesty">
+    <p>
+      <strong>بصراحة عن حدود النسخة دي:</strong>
+      <span id="honesty-text">النسخة الحالية بتشتغل بمحرك تحليل محلي على جهازك — مفيش سيرفر ولا مفتاح.
+      بيطلّع ملخص استخلاصي وأسئلة من نفس النص، مش فهم عميق زي الموديلات اللغوية.
+      لو حبيت جودة أعلى، ضيف مفتاح مجاني من الإعدادات.</span>
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>مُذاكِر — مشروع مقدم لـ Ryze Hacks 2026 · مسار الذكاء الاصطناعي في التعليم</span>
+    <span>مبني بـ HTML و JavaScript فقط، من غير أي خدمة مدفوعة.</span>
+  </div>
+</footer>
+
+<dialog id="settings-dialog" class="dialog">
+  <form method="dialog" class="dialog-body">
+    <h3>إعدادات المحرك</h3>
+    <p class="hint">
+      من غير أي إعداد، مُذاكِر بيشتغل بالمحرك المدمج. لو عندك مفتاح مجاني من أي خدمة متوافقة مع
+      OpenAI، بيتحول تلقائيًا لموديل لغوي حقيقي. المفتاح بيتخزن في متصفحك بس.
+    </p>
+
+    <label class="field-label" for="provider">الخدمة</label>
+    <select id="provider"></select>
+
+    <div id="llm-fields" hidden>
+      <label class="field-label" for="base-url">عنوان الخدمة (Base URL)</label>
+      <input id="base-url" type="url" dir="ltr" placeholder="https://api.groq.com/openai/v1">
+
+      <label class="field-label" for="api-key">المفتاح</label>
+      <input id="api-key" type="password" dir="ltr" autocomplete="off" placeholder="gsk_…">
+
+      <label class="field-label" for="model-name">اسم الموديل</label>
+      <div class="row-inline">
+        <input id="model-name" type="text" dir="ltr" placeholder="llama-3.3-70b-versatile">
+        <button class="btn btn-ghost" id="fetch-models" type="button">جلب المتاح</button>
+      </div>
+      <select id="model-pick" hidden></select>
+      <div class="row-inline">
+        <button class="btn btn-ghost" id="test-conn" type="button">اختبر الاتصال</button>
+        <span class="hint" id="conn-status"></span>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-primary" id="save-settings" value="save" type="button">حفظ</button>
+      <button class="btn btn-ghost" value="cancel" type="button" id="close-settings">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="about-dialog" class="dialog">
+  <form method="dialog" class="dialog-body">
+    <h3>عن مُذاكِر</h3>
+    <p>
+      طالب ثانوي بيقعد ساعات يقرأ درس طويل، وبعدها مش فاكر منه حاجة. المشكلة مش في القراءة،
+      المشكلة إن مفيش ملخص ولا أسئلة ولا خطة — فالمراجعة بتتحول لقراءة تانية من الأول.
+    </p>
+    <p>
+      مُذاكِر بياخد الدرس زي ما هو — صورة من الكتاب أو نص ملزمة — ويرجّعه في تلات حاجات:
+      ملخص قصير، أسئلة فهم بتصحح نفسها، وخطة مراجعة مقسمة على أيام فيها مراجعة لليوم اللي فات.
+    </p>
+    <p>
+      كل حاجة بتشتغل في المتصفح. الصور بتتقري محليًا، والنص مش بيتبعت لأي مكان إلا لو إنت
+      فعّلت موديل لغوي بمفتاحك بنفسك.
+    </p>
+    <p>
+      وافتراضيًا مفيش أي موديل لغوي شغال: الملخص والأسئلة والخطة بيتحسبوا بكود تحليل نصي على جهازك،
+      يعني اختيار جمل وحساب تكرار كلمات — مش توليد كلام جديد.
+    </p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="close" type="button" id="close-about">تمام</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
