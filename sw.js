@@ -1,7 +1,7 @@
 /* sw.js — خدمة العمل بدون إنترنت.
    بيخزّن كل ملفات التطبيق أول ما يتثبّت، فالموقع بيفتح ويشتغل كامل من غير شبكة. */
 
-const VERSION = 'mudhakir-v3';
+const VERSION = 'mudhakir-v4';
 const ASSETS = [
   './',
   'index.html',
