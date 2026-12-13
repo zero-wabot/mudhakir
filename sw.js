@@ -1,7 +1,7 @@
 /* sw.js — خدمة العمل بدون إنترنت.
    بيخزّن كل ملفات التطبيق أول ما يتثبّت، فالموقع بيفتح ويشتغل كامل من غير شبكة. */
 
-const VERSION = 'mudhakir-v4';
+const VERSION = 'mudhakir-v5';
 const ASSETS = [
   './',
   'index.html',
@@ -21,8 +21,6 @@ const ASSETS = [
   'src/sample.js',
   'vendor/tesseract/tesseract.esm.min.js',
   'vendor/tesseract/worker.min.js',
-  'vendor/tesseract/tesseract-core-simd-lstm.wasm.js',
-  'vendor/tesseract/tesseract-core-lstm.wasm.js',
   'vendor/tesseract/ara.traineddata',
   'samples/lesson-photo.png',
   'icons/icon-192.png',
